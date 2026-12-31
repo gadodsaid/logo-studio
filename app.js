@@ -1,6 +1,6 @@
 
 'use strict';
-/* صانع الشعارات — Logo Studio : كل الرسم SVG أصيل داخل الكود */
+/* صانع الشعارات (Logo Studio — استوديو الشعارات): كل الرسوم SVG أصلية داخل الكود */
 const $ = s => document.querySelector(s);
 const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
@@ -258,7 +258,7 @@ function chipGroup(items, isOn, attr){
 function topbar(back){
   $('#topbar').innerHTML =
     (back ? `<button class="backbtn" id="backBtn" type="button">رجوع ←</button>` : '') +
-    `<div class="brand">صانع الشعارات<small>LOGO STUDIO</small></div><div class="spacer"></div>` +
+    `<div class="brand">صانع الشعارات<small>LOGO STUDIO · استوديو الشعارات</small><small>فكرة Samuel Samaan</small></div><div class="spacer"></div>` +
     `<div style="font-size:26px" aria-hidden="true">✝</div>`;
   const b = $('#backBtn');
   if(b) b.addEventListener('click', goBack);
@@ -279,7 +279,7 @@ function renderHome(){
   state.view='home'; topbar(false);
   $('#app').innerHTML = `
   <section class="hero"><h1>شعار فيه فن، مو بس كلمة</h1>
-  <p>اكتب اسم الخدمة، وبيندمج أول حرف من كل كلمة مع عناصر كنسية في رمز واحد ملفت للنظر، وبـ12 تصميمًا مختلفًا تختار منها وتعدّل وتنزّل.</p></section>
+  <p>اكتب اسم الخدمة، وبيندمج أول حرف من كل كلمة مع عناصر كنسية في رمز واحد لافت للنظر، وبـ12 تصميمًا مختلفًا تختار منها وتعدّل وتنزّل.</p></section>
   <section class="card"><h2>أمثلة جاهزة للتجربة بضغطة</h2>
     <div class="examples">${EXAMPLES.map((e,i)=>`<button type="button" class="exbtn" data-ex="${i}">${esc(e.label)}</button>`).join('')}</div>
   </section>
@@ -304,7 +304,7 @@ function renderHome(){
   <section class="card"><h2>الخلفية</h2>${chipGroup(BGS, id=>state.bg===id, 'bg')}</section>
   <section class="card"><h2>شكل الإطار</h2>${chipGroup(FRAMES, id=>state.frame===id, 'frame')}</section>
   <button class="bigbtn" id="makeBtn" type="button">✦ اصنع شعارات</button>
-  <p class="note">كل الرسم أشكال أصلية داخل التطبيق، ويعمل دون إنترنت بعد أول فتح.</p>`;
+  <p class="note">كل الرسوم أشكال أصلية داخل التطبيق، ويعمل دون إنترنت بعد أول فتح.</p>`;
 
   const bind = (id, key) => { const el=$(id); el.addEventListener('input', ()=>{ state[key]=el.value; }); };
   bind('#inAr','ar'); bind('#inEn','en'); bind('#inTag','tag');
