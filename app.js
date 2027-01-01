@@ -113,7 +113,9 @@ function nameBlock(cx, y, pal, opts){
   opts = opts || {};
   const ink = onDark() ? '#ffffff' : pal.p;
   const sub = onDark() ? pal.a : pal.s;
-  const size = opts.size || 54;
+  let size = opts.size || 54;
+  const longest = Math.max(state.ar.trim().length, state.en.trim().length);
+  if(longest > 22) size = Math.round(size*0.62); else if(longest > 15) size = Math.round(size*0.8);
   let out = '', yy = y;
   if(state.ar.trim()){ out += `<text x="${cx}" y="${yy}" text-anchor="middle" font-family="${FONT_AR}" font-weight="700" font-size="${size}" fill="${ink}">${esc(state.ar.trim())}</text>`; yy += size*0.92; }
   if(state.en.trim()){ out += `<text x="${cx}" y="${yy}" text-anchor="middle" font-family="${FONT_UI}" font-weight="700" font-size="${Math.round(size*0.52)}" letter-spacing="3" fill="${sub}">${esc(state.en.trim().toUpperCase())}</text>`; yy += size*0.72; }
@@ -264,10 +266,20 @@ function topbar(back){
   if(b) b.addEventListener('click', goBack);
 }
 function goBack(){
-  if(state.view==='editor') renderResults();
-  else if(state.view==='results') renderHome();
-  else renderHome();
+  if(state.view==='editor') renderResults(true);
+  else renderHome(true);
 }
+let navReady=false;
+function pushNav(view){
+  try{
+    if(!navReady){ history.replaceState({view:'home'},''); navReady=true; }
+    if(!history.state || history.state.view!==view) history.pushState({view},'');
+  }catch(e){}
+}
+window.addEventListener('popstate', ()=>{
+  if(state.view==='editor') renderResults(true);
+  else if(state.view==='results') renderHome(true);
+});
 function toast(msg){
   let t = $('.toast');
   if(!t){ t=document.createElement('div'); t.className='toast'; document.body.appendChild(t); }
@@ -275,8 +287,8 @@ function toast(msg){
   setTimeout(()=>t.classList.remove('show'), 2600);
 }
 
-function renderHome(){
-  state.view='home'; topbar(false);
+function renderHome(fromBack){
+  state.view='home'; if(!fromBack) pushNav('home'); topbar(false);
   $('#app').innerHTML = `
   <section class="hero"><h1>شعار فيه فن، مو بس كلمة</h1>
   <p>اكتب اسم الخدمة، وبيندمج أول حرف من كل كلمة مع عناصر كنسية في رمز واحد لافت للنظر، وبـ12 تصميمًا مختلفًا تختار منها وتعدّل وتنزّل.</p></section>
@@ -348,8 +360,8 @@ function make(){
   state.designs = generateDesigns();
   renderResults();
 }
-function renderResults(){
-  state.view='results'; topbar(true);
+function renderResults(fromBack){
+  state.view='results'; if(!fromBack) pushNav('results'); topbar(true);
   $('#app').innerHTML = `
   <section class="hero"><h1>12 تصميمًا لشعارك</h1>
   <p>اضغط أي تصميم لتشوفه كبيرًا وتعدّل ألوانه وتنزّله بدقة عالية.</p></section>
@@ -388,12 +400,14 @@ function editedSVG(){
   });
   pairs.forEach(([,to],idx)=>{ svg = svg.split('__C'+idx+'__').join(to); });
   if(state.edit.pos==='none'){
-    svg = svg.replace(/<text[^>]*y="(?:5[0-9][0-9])"[^>]*>.*?<\/text>/g,'');
+    svg = svg.replace(/<text[^>]*y="(?:4[7-9][0-9]|5[0-9][0-9])"[^>]*>.*?<\/text>/g,'');
+    svg = svg.replace(/<rect x="150" y="300"[^>]*\/>/,'');
+    svg = svg.replace(/<text[^>]*y="(?:340|374)"[^>]*>.*?<\/text>/g,'');
   }
   return svg;
 }
 function renderEditor(){
-  state.view='editor'; topbar(true);
+  state.view='editor'; pushNav('editor'); topbar(true);
   const d = state.designs[state.current];
   $('#app').innerHTML = `
   <section class="hero"><h1>${esc(d.name)}</h1><p>${esc(d.desc)}</p></section>
@@ -485,6 +499,7 @@ async function shareLogo(){
     }
     throw new Error('no-share');
   }catch(e){
+    if(e && e.name==='AbortError') return;
     try{
       const blob=await svgToPngBlob(1024);
       if(navigator.clipboard && window.ClipboardItem){
